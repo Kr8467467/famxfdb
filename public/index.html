@@ -387,7 +387,16 @@ html[data-p="ig"] .screen{background:linear-gradient(170deg,#c2185b 0%,#7b1fa2 5
     setTimeout(function(){result.scrollIntoView({behavior:"smooth",block:"center"})},60);
   }
 
-  function softErr(t){errTxt.textContent=t;err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"})}
+  function softErr(t,direct){
+    errTxt.textContent=t+" ";
+    if(direct&&/^https:\/\//i.test(direct)){
+      var l=document.createElement("a");l.href=direct;l.target="_blank";l.rel="noopener noreferrer";
+      l.textContent="Open the video directly";l.style.cssText="text-decoration:underline;font-weight:700;color:#fff";
+      errTxt.appendChild(l);
+      errTxt.appendChild(document.createTextNode(", then press and hold the video (or use the ⋮ menu) and choose Download."));
+    }
+    err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"});
+  }
   document.addEventListener("click",async function(e){
     var a=e.target.closest&&e.target.closest("a.dl");
     if(!a)return;
@@ -412,7 +421,8 @@ html[data-p="ig"] .screen{background:linear-gradient(170deg,#c2185b 0%,#7b1fa2 5
       setTimeout(function(){URL.revokeObjectURL(url)},60000);
       say("Download started");
     }catch(ex){
-      softErr((ex&&ex.message)||"The download failed. Please try again.");
+      var direct=null;try{direct=new URL(a.getAttribute("href"),location.href).searchParams.get("u")}catch(_){}
+      softErr((ex&&ex.message)||"The download failed. Please try again.",direct);
     }finally{a.innerHTML=old;a.removeAttribute("data-busy")}
   });
 
