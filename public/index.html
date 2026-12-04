@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>famxfb — Facebook Reels Downloader</title>
-<meta name="description" content="famxfb saves public Facebook Reels as MP4 in HD. Paste the link, tap download. Free, fast, no sign-up." />
+<title>famxfb — Facebook &amp; Instagram Reels Downloader</title>
+<meta name="description" content="famxfb saves public Facebook and Instagram Reels as MP4 in HD. Paste the link, tap download. Free, fast, no sign-up." />
 <meta name="theme-color" content="#070a14" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%232f7bff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M38 14h-6c-5 0-8 3-8 8v6h-5v7h5v15h8V35h6l1-7h-7v-5c0-1.500.7-2 2-2h4z' fill='white'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -159,6 +159,24 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
+
+/* platform options */
+.plat{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);margin-bottom:22px}
+.plat button{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;font-weight:700;font-size:15px;color:var(--mut);transition:.18s;min-height:44px}
+.plat button svg{width:18px;height:18px}
+.plat button:hover{color:#fff}
+.plat button.on{background:var(--grad);color:#04101f;box-shadow:0 8px 22px -8px rgba(0,212,255,.6)}
+@media(max-width:480px){.plat{display:flex}.plat button{flex:1;justify-content:center;padding:12px 10px}}
+/* instagram theme (applied when Instagram option is selected) */
+html[data-p="ig"]{--grad:linear-gradient(120deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);--blue:#dd2a7b;--cyan:#f58529}
+html[data-p="ig"] .btn.main,html[data-p="ig"] .plat button.on,html[data-p="ig"] .q,html[data-p="ig"] .brand .w2{color:#fff}
+html[data-p="ig"] .btn.main{box-shadow:0 10px 28px -8px rgba(221,42,123,.65)}
+html[data-p="ig"] .plat button.on{box-shadow:0 8px 22px -8px rgba(221,42,123,.6)}
+html[data-p="ig"] .row:focus-within{border-color:#dd2a7b;box-shadow:0 0 0 4px rgba(221,42,123,.2)}
+html[data-p="ig"] .kicker{color:#ffc2dc;background:rgba(221,42,123,.12);border-color:rgba(221,42,123,.4)}
+html[data-p="ig"] .bgfx{background:radial-gradient(900px 500px at 85% -10%,rgba(221,42,123,.28),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(245,133,41,.12),transparent 60%),radial-gradient(600px 400px at 60% 110%,rgba(129,52,175,.16),transparent 60%),var(--bg)}
+html[data-p="ig"] .screen{background:linear-gradient(170deg,#c2185b 0%,#7b1fa2 50%,#311b92 100%)}
+.bgfx,.screen{transition:background .3s}
 </style>
 <!-- Google Tag Manager / Analytics -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MHS2C9QV"></script>
@@ -191,19 +209,20 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
 <main>
   <div class="wrap hero">
     <div>
+      <div class="plat" id="plat" role="tablist" aria-label="Choose platform"><button type="button" role="tab" data-p="fb" class="on" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.5-3.3h-3.2V8.6c0-.9.4-1.7 1.8-1.7h1.5V4.1S15.1 3.9 13.9 3.9c-2.6 0-4.2 1.600-4.2 4.400v2.400H7v3.300h2.700V22z"/></svg>Facebook</button><button type="button" role="tab" data-p="ig" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Instagram</button></div>
       <div class="kicker">⚡ Free · No sign-up · MP4 in HD</div>
-      <h1>Download Facebook <em>Reels</em> in seconds.</h1>
+      <h1>Download <span id="pn">Facebook</span> <em>Reels</em> in seconds.</h1>
       <p class="lede">Paste the link of any public reel and save it straight to your phone or computer. Clean, fast, and no account needed.</p>
 
       <form class="box" id="form" autocomplete="off">
         <div class="row">
           <svg class="l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
-          <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste Facebook reel link…" aria-label="Facebook reel link" />
+          <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste Facebook reel link…" aria-label="Reel link" />
           <button type="button" class="btn ghost" id="paste">Paste</button>
           <button type="submit" class="btn main" id="go"></button>
         </div>
       </form>
-      <div class="tips"><span>facebook.com/reel</span><span>fb.watch</span><span>facebook.com/share/r</span></div>
+      <div class="tips" id="tips"><span>facebook.com/reel</span><span>fb.watch</span><span>facebook.com/share/r</span></div>
 
       <div class="alert" id="err" role="alert">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
@@ -214,7 +233,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
         <div class="th"><img id="thumb" alt="" referrerpolicy="no-referrer" hidden /><span class="tag">REEL</span></div>
         <div class="inf">
           <div class="ready">● Ready to download</div>
-          <h3 id="title">Facebook Reel</h3>
+          <h3 id="title">Reel</h3>
           <div id="fmts"></div>
         </div>
       </article>
@@ -234,7 +253,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
     <h2>Simple on the surface. Solid underneath.</h2>
     <p class="sub">Everything you need to save a reel, nothing you don't.</p>
     <div class="grid3">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 10v4l4-2z"/></svg></div><h4>HD when available</h4><p>We fetch the best quality Facebook offers for the reel, with an SD option for smaller files.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 10v4l4-2z"/></svg></div><h4>HD when available</h4><p>We fetch the best quality the platform offers for the reel, with an SD option for smaller files.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><h4>Fast on every device</h4><p>Works on phones, tablets and desktops. The download streams directly, with no extra apps.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h4>Private</h4><p>No login required. famxfb does not store the links you paste.</p></div>
     </div>
@@ -245,7 +264,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
     <h2>Three taps to a saved reel.</h2>
     <p class="sub">From link to file in under ten seconds.</p>
     <div class="grid3">
-      <div class="card"><div class="n">01</div><h4>Copy the link</h4><p>In Facebook, open the reel, tap Share, then Copy link.</p></div>
+      <div class="card"><div class="n">01</div><h4>Copy the link</h4><p>In Facebook or Instagram, open the reel, tap Share, then Copy link.</p></div>
       <div class="card"><div class="n">02</div><h4>Paste it above</h4><p>Tap Paste or press Ctrl/⌘ + V. famxfb starts fetching right away.</p></div>
       <div class="card"><div class="n">03</div><h4>Download</h4><p>Choose HD or SD and the MP4 saves to your device.</p></div>
     </div>
@@ -259,7 +278,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
       <details><summary>Does it work with private reels?</summary><p>No. Only public reels can be read. Private, friends-only or login-required reels will show an error.</p></details>
       <details><summary>My link failed. Why?</summary><p>Usually the reel is private, deleted, or the link is cut off. Try opening it in a private browser window — if it plays without logging in, it should work here. You can also try again in a minute.</p></details>
       <details><summary>Where is the file saved?</summary><p>In your normal Downloads folder on a computer, or Downloads/Files on a phone. Some phones let you move it to the Gallery from there.</p></details>
-      <details><summary>Is this allowed?</summary><p>Save only videos you created or have the creator's permission to keep. Respect copyright and Facebook's terms, and don't re-upload other people's work as your own.</p></details>
+      <details><summary>Is this allowed?</summary><p>Save only videos you created or have the creator's permission to keep. Respect copyright and the platform's terms, and don't re-upload other people's work as your own.</p></details>
     </div>
   </div></section>
   <div class="wrap"><div class="ad-slot" data-ad-slot="REPLACE_SLOT_2"></div></div>
@@ -268,7 +287,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
 <footer>
   <div class="wrap fi">
     <a href="#" class="brand" style="font-size:19px"><svg viewBox="0 0 64 64" style="width:30px;height:30px"><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M38 13h-6c-5 0-8 3-8 8v6h-5v7h5v17h8V34h6l1-7h-7v-5c0-1.500.7-2 2-2h4z" fill="#fff"/><path d="M44 40v10m0 0-4-4m4 4 4-4" stroke="#04101f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="w1">famx</span><span class="w2">fb</span></span></a>
-    <p>famxfb is an independent tool, not affiliated with or endorsed by Meta or Facebook. Download only content you own or have permission to save. All trademarks belong to their owners.</p>
+    <p>famxfb is an independent tool, not affiliated with or endorsed by Meta, Facebook or Instagram. Download only content you own or have permission to save. All trademarks belong to their owners.</p>
     <span>famxcommunity@gmail.com<br/>© <span id="yr"></span> famxfb</span>
   </div>
 </footer>
@@ -281,7 +300,22 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
       thumb=$("thumb"),title=$("title"),fmts=$("fmts"),toast=$("toast"),status=$("status"),statusTxt=$("statusTxt");
   $("yr").textContent=new Date().getFullYear();
 
-  var FB=/^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com|fb\.me)\//i;
+  var PL={
+    fb:{name:"Facebook",ph:"Paste Facebook reel link…",tips:["facebook.com/reel","fb.watch","facebook.com/share/r"],re:/^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com|fb\.me)(\/|$)/i},
+    ig:{name:"Instagram",ph:"Paste Instagram reel link…",tips:["instagram.com/reel","instagram.com/p","instagram.com/reels"],re:/^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|instagr\.am)(\/|$)/i}
+  };
+  var cur="fb";
+  function detect(l){for(var k in PL){if(PL[k].re.test(l))return k}return null}
+  function setP(p,keep){
+    cur=p;
+    document.documentElement.setAttribute("data-p",p);
+    $("pn").textContent=PL[p].name;
+    input.placeholder=PL[p].ph;
+    $("tips").innerHTML=PL[p].tips.map(function(t){return "<span>"+t+"</span>"}).join("");
+    [].forEach.call($("plat").children,function(b){var on=b.getAttribute("data-p")===p;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
+    if(!keep){err.classList.remove("show");result.classList.remove("show")}
+  }
+  $("plat").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-p]");if(b){setP(b.getAttribute("data-p"),false);input.focus()}});
   var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
   var busy=false;
 
@@ -327,9 +361,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
     if(busy)return;
     var link=input.value.trim();
     err.classList.remove("show");result.classList.remove("show");
-    if(!link){fail("Paste a Facebook reel link first.");return}
+    if(!link){fail("Paste a "+PL[cur].name+" reel link first.");return}
     if(!/^https?:\/\//i.test(link))link="https://"+link;
-    if(!FB.test(link+"/")&&!FB.test(link)){fail("That doesn't look like a Facebook link. Use a facebook.com or fb.watch URL.");return}
+    var det=detect(link);
+    if(!det){fail("That doesn't look like a Facebook or Instagram link. Use a facebook.com, fb.watch or instagram.com URL.");return}
+    if(det!==cur){setP(det,true);say("Switched to "+PL[det].name)}
     load();
     try{
       var d=await callInfo(link,0);
@@ -340,7 +376,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
   }
 
   function show(d){
-    title.textContent=d.title||"Facebook Reel";
+    title.textContent=d.title||"Reel";
     if(d.thumbnail){thumb.hidden=false;thumb.src=d.thumbnail;thumb.onerror=function(){thumb.hidden=true}}else thumb.hidden=true;
     var base=(d.title||"reel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"reel";
     fmts.innerHTML=(d.formats||[]).map(function(f){
@@ -356,7 +392,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b)
     try{var t=await navigator.clipboard.readText();if(t){input.value=t.trim();run()}else say("Clipboard is empty")}
     catch(e){say("Long-press the box and choose Paste");input.focus()}
   });
-  input.addEventListener("paste",function(){setTimeout(function(){if(FB.test(input.value.trim()))run()},80)});
+  input.addEventListener("paste",function(){setTimeout(function(){if(detect(input.value.trim()))run()},80)});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()});
 })();
 </script>
