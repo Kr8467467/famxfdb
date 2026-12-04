@@ -2,7 +2,10 @@
 // GET /api/file?u=<video cdn url>&n=<file name>
 // Streams the video with a Content-Disposition header so the browser saves it as a file.
 
-const hostOk = (h) => h.endsWith(".fbcdn.net") || h === "fbcdn.net" || h.endsWith(".facebook.com") || h === "facebook.com";
+const hostOk = (h) =>
+  h.endsWith(".fbcdn.net") || h === "fbcdn.net" ||
+  h.endsWith(".facebook.com") || h === "facebook.com" ||
+  h.endsWith(".cdninstagram.com") || h === "cdninstagram.com";
 
 const fail = (msg, status = 400) =>
   new Response(msg, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
