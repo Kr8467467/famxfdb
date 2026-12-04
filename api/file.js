@@ -3,10 +3,8 @@
 // Streams the video with a Content-Disposition header so the browser saves it as a file.
 // If the video server refuses, a plain-text reason is returned (the page shows it as a message).
 
-const hostOk = (h) =>
-  h.endsWith(".fbcdn.net") || h === "fbcdn.net" ||
-  h.endsWith(".facebook.com") || h === "facebook.com" ||
-  h.endsWith(".cdninstagram.com") || h === "cdninstagram.com";
+const HOSTS = ["fbcdn.net", "fbsbx.com", "facebook.com", "fb.com", "cdninstagram.com", "instagram.com"];
+const hostOk = (h) => HOSTS.some((d) => h === d || h.endsWith("." + d));
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
@@ -25,8 +23,9 @@ async function handler(req) {
   } catch {
     return fail("Invalid video link.");
   }
+  if (target.protocol === "http:") target.protocol = "https:";
   if (target.protocol !== "https:" || !hostOk(target.hostname.toLowerCase())) {
-    return fail("This video host is not allowed.", 403);
+    return fail(`This video host is not allowed (${target.hostname.slice(0, 60)}).`, 403);
   }
 
   const safeName =
