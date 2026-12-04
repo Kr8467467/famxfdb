@@ -1,6 +1,12 @@
 // famxfb — reel lookup function (Vercel)
-// GET /api/info?url=<facebook reel link>
-// Tries several ways of reading a PUBLIC reel and returns its title, thumbnail and video URLs.
+// GET /api/info?url=<facebook or instagram reel link>
+// Reads a PUBLIC reel and returns its title, thumbnail and direct MP4 URLs.
+//
+// Method (modelled on how yt-dlp reads Facebook):
+//   1. open the shared link, follow redirects, learn the numeric video id
+//   2. try the reel page, then m.facebook.com/watch/?v=<id>, facebook.com/video/video.php?v=<id>,
+//      the embed player and the mobile page
+//   3. accept ONLY real video files (CDN hosts or *.mp4) — never an HTML page such as /video/embed
 
 const ALLOWED = ["facebook.com", "fb.watch", "fb.com", "fb.me", "instagram.com", "instagr.am"];
 
@@ -81,31 +87,50 @@ const cleanUrl = (s) => {
 
 const decodeEntities = (s) =>
   s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => {
+      try {
+        return String.fromCodePoint(parseInt(h, 16));
+      } catch {
+        return "";
+      }
+    })
+    .replace(/&#(\d+);/g, (_, d) => {
+      try {
+        return String.fromCodePoint(Number(d));
+      } catch {
+        return "";
+      }
+    })
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#039;|&#x27;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-// Hosts that serve Facebook / Instagram video files.
-const VIDEO_HOSTS = ["fbcdn.net", "fbsbx.com", "facebook.com", "fb.com", "cdninstagram.com", "instagram.com"];
-const videoHostOk = (u) => {
+// A real video file: lives on a media CDN, or the path itself ends in .mp4.
+// This rejects pages such as https://www.facebook.com/video/embed?video_id=...
+const CDN_HOSTS = ["fbcdn.net", "fbsbx.com", "cdninstagram.com"];
+function isVideoUrl(u) {
   try {
-    const h = new URL(u).hostname.toLowerCase();
-    return VIDEO_HOSTS.some((d) => h === d || h.endsWith("." + d));
+    const x = new URL(u);
+    const h = x.hostname.toLowerCase();
+    if (CDN_HOSTS.some((d) => h === d || h.endsWith("." + d))) {
+      return !/\.(html?|php|jpe?g|png|webp|gif|json|js|css)$/i.test(x.pathname);
+    }
+    return /\.(mp4|m4v|mov)$/i.test(x.pathname) && /(facebook|fb|instagram)\.com$/.test(h);
   } catch {
     return false;
   }
-};
+}
 const https = (u) => u.replace(/^http:/i, "https:");
 
-// Find the first VIDEO url for any of the keys: "key":"value" (also inside escaped JSON: \"key\":\"value\")
+// First VIDEO url for any of the keys: "key":"value"  (also inside escaped JSON: \"key\":\"value\")
 function pick(html, keys) {
   for (const k of keys) {
     const re = new RegExp(`\\\\*"${k}\\\\*"\\s*:\\s*\\\\*"(https?:[^"]+)`, "g");
     for (const m of html.matchAll(re)) {
       const u = cleanUrl(m[1]);
-      if (videoHostOk(u)) return https(u);
+      if (isVideoUrl(u)) return https(u);
     }
   }
   return null;
@@ -117,7 +142,7 @@ function pickLoose(html, keys) {
     const re = new RegExp(`${k}\\s*[:=]\\s*["'](https?:[^"']+)["']`, "g");
     for (const m of html.matchAll(re)) {
       const u = cleanUrl(m[1]);
-      if (videoHostOk(u)) return https(u);
+      if (isVideoUrl(u)) return https(u);
     }
   }
   return null;
@@ -131,7 +156,7 @@ function meta(html, prop) {
 }
 
 function extract(html) {
-  let hd =
+  const hd =
     pick(html, ["browser_native_hd_url", "playable_url_quality_hd", "hd_src_no_ratelimit", "hd_src", "hd_url"]) ||
     pickLoose(html, ["hd_src_no_ratelimit", "hd_src"]);
   let sd =
@@ -140,12 +165,19 @@ function extract(html) {
 
   if (!hd && !sd) {
     const vv = html.match(/"video_versions"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"(https?:[^"]+)"/);
-    if (vv && videoHostOk(cleanUrl(vv[1]))) sd = https(cleanUrl(vv[1]));
+    if (vv) {
+      const u = cleanUrl(vv[1]);
+      if (isVideoUrl(u)) sd = https(u);
+    }
   }
-
   if (!hd && !sd) {
-    const og = meta(html, "og:video:secure_url") || meta(html, "og:video:url") || meta(html, "og:video");
-    if (og && videoHostOk(og)) sd = https(og);
+    for (const p of ["og:video:secure_url", "og:video:url", "og:video"]) {
+      const og = meta(html, p);
+      if (og && isVideoUrl(og)) {
+        sd = https(og);
+        break;
+      }
+    }
   }
 
   const titleTag = html.match(/<title[^>]*>([^<]*)<\/title>/i);
@@ -154,9 +186,31 @@ function extract(html) {
   let thumbnail = meta(html, "og:image");
   if (!thumbnail) {
     const t = html.match(/"preferred_thumbnail"\s*:\s*\{\s*"image"\s*:\s*\{\s*"uri"\s*:\s*"([^"]+)"/);
-    if (t) thumbnail = unescapeJs(t[1]);
+    if (t) thumbnail = cleanUrl(t[1]);
   }
   return { hd, sd, title, thumbnail };
+}
+
+// Numeric Facebook video id from a canonical URL or from the page itself.
+function findId(url, html) {
+  for (const r of [/\/reel\/(\d{6,})/, /\/videos\/(?:[^/?]+\/)?(\d{6,})/, /[?&]v=(\d{6,})/, /\/watch\/?\?[^#]*?v=(\d{6,})/]) {
+    const m = url.match(r);
+    if (m) return m[1];
+  }
+  if (html) {
+    const ogUrl = meta(html, "og:url") || (html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) || [])[1];
+    if (ogUrl) {
+      for (const r of [/\/reel\/(\d{6,})/, /\/videos\/(?:[^/?]+\/)?(\d{6,})/, /[?&]v=(\d{6,})/]) {
+        const m = decodeEntities(ogUrl).match(r);
+        if (m) return m[1];
+      }
+    }
+    for (const r of [/"video_id"\s*:\s*"(\d{6,})"/, /"videoId"\s*:\s*"(\d{6,})"/, /video_id=(\d{6,})/]) {
+      const m = html.match(r);
+      if (m) return m[1];
+    }
+  }
+  return null;
 }
 
 function flags(html) {
@@ -174,29 +228,31 @@ async function handler(req) {
   const diag = [];
   let data = null;
   let canonical = target.toString();
+  let vid = null;
   let sawNotFound = false;
 
   const isIg = /(^|\.)(instagram\.com|instagr\.am)$/.test(target.hostname.toLowerCase());
   const igId = target.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+  const igPath = igId ? `${igId[1] === "reels" ? "reel" : igId[1]}/${igId[2]}` : null;
 
   const attempts = isIg
     ? [
         { name: "bot", url: () => target.toString(), ua: UA_BOT },
         { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
-        ...(igId
-          ? [
-              { name: "embed", url: () => `https://www.instagram.com/${igId[1] === "reels" ? "reel" : igId[1]}/${igId[2]}/embed/captioned/`, ua: UA_DESKTOP },
-              { name: "mobile", url: () => `https://www.instagram.com/${igId[1] === "reels" ? "reel" : igId[1]}/${igId[2]}/`, ua: UA_MOBILE },
-            ]
-          : []),
+        { name: "embed", url: () => (igPath ? `https://www.instagram.com/${igPath}/embed/captioned/` : null), ua: UA_DESKTOP },
+        { name: "mobile", url: () => (igPath ? `https://www.instagram.com/${igPath}/` : null), ua: UA_MOBILE },
       ]
     : [
         { name: "bot", url: () => target.toString(), ua: UA_BOT },
         { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
+        { name: "watch", url: () => (vid ? `https://m.facebook.com/watch/?v=${vid}&_rdr` : null), ua: UA_DESKTOP },
+        { name: "video", url: () => (vid ? `https://www.facebook.com/video/video.php?v=${vid}` : null), ua: UA_DESKTOP },
         {
           name: "embed",
           url: () =>
-            `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&width=560`,
+            `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
+              vid ? `https://www.facebook.com/watch/?v=${vid}` : canonical
+            )}&show_text=false&width=560`,
           ua: UA_DESKTOP,
         },
         {
@@ -211,22 +267,32 @@ async function handler(req) {
       ];
 
   for (const a of attempts) {
+    const url = a.url();
+    if (!url) {
+      diag.push(`${a.name}:skip`);
+      continue;
+    }
     try {
-      const r = await fetchPage(a.url(), a.ua);
+      const r = await fetchPage(url, a.ua);
       if (r.status === 404) sawNotFound = true;
+      if (!isIg) vid = vid || findId(r.finalUrl, r.html);
       if (a.name === "bot" || a.name === "web") {
         try {
           const f = new URL(r.finalUrl);
-          if (/(facebook|instagram)\.com$/.test(f.hostname) && !/login/.test(f.pathname)) canonical = f.origin + f.pathname;
+          if (/(facebook|instagram)\.com$/.test(f.hostname) && !/login/.test(f.pathname)) canonical = f.origin + f.pathname + f.search;
         } catch {}
       }
       const d = extract(r.html);
       if (d.hd || d.sd) {
-        data = { ...d, title: d.title || (data && data.title), thumbnail: d.thumbnail || (data && data.thumbnail) };
+        data = { ...d, title: (data && data.title) || d.title, thumbnail: (data && data.thumbnail) || d.thumbnail };
         diag.push(`${a.name}:${r.status}:ok`);
         break;
       }
       if (!data) data = { title: d.title, thumbnail: d.thumbnail };
+      else {
+        data.title = data.title || d.title;
+        data.thumbnail = data.thumbnail || d.thumbnail;
+      }
       diag.push(`${a.name}:${r.status}:${flags(r.html)}`);
     } catch (e) {
       diag.push(`${a.name}:${e?.name === "TimeoutError" ? "timeout" : "err"}`);
@@ -240,7 +306,7 @@ async function handler(req) {
       : login
       ? "The platform asked for a login, so this reel couldn't be read. It may be private, or it is limiting requests from our server."
       : "Couldn't find a video at this link. Make sure the reel is public and the link is complete.";
-    return json({ error: `${msg} [${diag.join(" ")}]` }, 422);
+    return json({ error: `${msg} [${diag.join(" ")}${isIg ? "" : " id:" + (vid ? "y" : "n")}]` }, 422);
   }
 
   const formats = [];
