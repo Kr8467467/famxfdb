@@ -1,22 +1,22 @@
 // famxfb — reel lookup function (Vercel)
 // GET /api/info?url=<facebook reel link>
-// Reads the public page of a reel and returns its title, thumbnail and direct video URLs.
+// Tries several ways of reading a PUBLIC reel and returns its title, thumbnail and video URLs.
 
 const ALLOWED = ["facebook.com", "fb.watch", "fb.com", "fb.me"];
-const UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+
+const UA_DESKTOP =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+const UA_MOBILE =
+  "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+const UA_BOT = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-    },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-const hostAllowed = (host) =>
-  ALLOWED.some((d) => host === d || host.endsWith("." + d));
+const hostAllowed = (host) => ALLOWED.some((d) => host === d || host.endsWith("." + d));
 
 function parseFbUrl(raw) {
   let u;
@@ -31,19 +31,17 @@ function parseFbUrl(raw) {
   return u;
 }
 
-// Follow redirects manually so every hop is checked against the allow-list (SSRF safe).
-async function fetchPage(startUrl) {
+// Redirects are followed manually so every hop stays on an allowed host (SSRF safe).
+async function fetchPage(startUrl, ua) {
   let url = startUrl;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const res = await fetch(url, {
       redirect: "manual",
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(8000),
       headers: {
-        "user-agent": UA,
+        "user-agent": ua,
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "accept-language": "en-US,en;q=0.9",
-        "sec-fetch-mode": "navigate",
-        "sec-fetch-dest": "document",
       },
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -57,11 +55,16 @@ async function fetchPage(startUrl) {
   throw new Error("too-many-redirects");
 }
 
-const decodeJsonString = (s) => {
+const unescapeJs = (s) => {
   try {
     return JSON.parse(`"${s}"`);
   } catch {
-    return s.replace(/\\\//g, "/").replace(/\\u0025/g, "%").replace(/\\u0026/g, "&");
+    return s
+      .replace(/\\\//g, "/")
+      .replace(/\\u0025/g, "%")
+      .replace(/\\u0026/g, "&")
+      .replace(/\\u003C/gi, "<")
+      .replace(/\\u003E/gi, ">");
   }
 };
 
@@ -73,96 +76,134 @@ const decodeEntities = (s) =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
+// Find the first value for any of the keys: "key":"value"  (JSON style, with escapes)
 function pick(html, keys) {
   for (const k of keys) {
-    const m = html.match(new RegExp(`"${k}":"([^"]+)"`));
-    if (m) return decodeJsonString(m[1]);
+    const m = html.match(new RegExp(`"${k}"\\s*:\\s*"(https?:[^"]+)"`));
+    if (m) return unescapeJs(m[1]);
+  }
+  return null;
+}
+
+// Older embed style: hd_src:"https://..."
+function pickLoose(html, keys) {
+  for (const k of keys) {
+    const m = html.match(new RegExp(`${k}\\s*[:=]\\s*["'](https?:[^"']+)["']`));
+    if (m) return unescapeJs(m[1]);
   }
   return null;
 }
 
 function meta(html, prop) {
-  const re1 = new RegExp(`<meta[^>]+property=["']${prop}["'][^>]+content=["']([^"']*)["']`, "i");
-  const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+property=["']${prop}["']`, "i");
-  const m = html.match(re1) || html.match(re2);
+  const a = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']*)["']`, "i"));
+  const b = html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${prop}["']`, "i"));
+  const m = a || b;
   return m ? decodeEntities(m[1]) : null;
 }
 
 function extract(html) {
-  let hd = pick(html, ["browser_native_hd_url", "playable_url_quality_hd", "hd_src_no_ratelimit", "hd_src"]);
-  let sd = pick(html, ["browser_native_sd_url", "playable_url", "sd_src_no_ratelimit", "sd_src"]);
-  if (!sd && !hd) {
-    const og = meta(html, "og:video:secure_url") || meta(html, "og:video");
-    if (og) sd = og;
+  let hd =
+    pick(html, ["browser_native_hd_url", "playable_url_quality_hd", "hd_src_no_ratelimit", "hd_src", "hd_url"]) ||
+    pickLoose(html, ["hd_src_no_ratelimit", "hd_src"]);
+  let sd =
+    pick(html, ["browser_native_sd_url", "playable_url", "sd_src_no_ratelimit", "sd_src", "sd_url", "progressive_url"]) ||
+    pickLoose(html, ["sd_src_no_ratelimit", "sd_src"]);
+
+  if (!hd && !sd) {
+    const and = meta(html, "and:video:secure_url") || meta(html, "and:video:url") || meta(html, "and:video");
+    if (and && /\.mp4|fbcdn|video/i.test(and)) sd = and;
   }
-  const title =
-    meta(html, "og:title") ||
-    (html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ? decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)[1]) : null);
+
+  const titleTag = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  const title = meta(html, "og:title") || (titleTag ? decodeEntities(titleTag[1]) : null);
+
   let thumbnail = meta(html, "og:image");
   if (!thumbnail) {
-    const t = html.match(/"preferred_thumbnail":\{"image":\{"uri":"([^"]+)"/);
-    if (t) thumbnail = decodeJsonString(t[1]);
+    const t = html.match(/"preferred_thumbnail"\s*:\s*\{\s*"image"\s*:\s*\{\s*"uri"\s*:\s*"([^"]+)"/);
+    if (t) thumbnail = unescapeJs(t[1]);
   }
   return { hd, sd, title, thumbnail };
+}
+
+function flags(html) {
+  if (/checkpoint|captcha/i.test(html)) return "blocked";
+  if (/id="login_form"|name="login"|Log in to Facebook|You must log in|login\/\?next/i.test(html)) return "login";
+  if (html.length < 2000) return "tiny";
+  return "novideo";
 }
 
 async function handler(req) {
   const raw = new URL(req.url).searchParams.get("url") || "";
   const target = parseFbUrl(raw);
-  if (!target) {
-    return json({ error: "Please paste a valid Facebook or fb.watch link." }, 400);
-  }
+  if (!target) return json({ error: "Please paste a valid Facebook or fb.watch link." }, 400);
 
-  try {
-    let { html, status, finalUrl } = await fetchPage(target.toString());
-    let data = extract(html);
+  const diag = [];
+  let data = null;
+  let canonical = target.toString();
+  let sawNotFound = false;
 
-    // Fallback: the mobile site sometimes exposes the media when the desktop page doesn't.
-    if (!data.hd && !data.sd) {
-      const f = new URL(finalUrl);
-      if (f.hostname !== "m.facebook.com" && f.hostname.endsWith("facebook.com")) {
-        f.hostname = "m.facebook.com";
+  const attempts = [
+    { name: "bot", url: () => target.toString(), ua: UA_BOT },
+    { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
+    {
+      name: "embed",
+      url: () =>
+        `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&width=560`,
+      ua: UA_DESKTOP,
+    },
+    {
+      name: "mobile",
+      url: () => {
+        const u = new URL(canonical);
+        u.hostname = "m.facebook.com";
+        return u.toString();
+      },
+      is: UA_MOBILE,
+    },
+  ];
+
+  for (const a of attempts) {
+    try {
+      const r = await fetchPage(a.url(), a.ua);
+      if (r.status === 404) sawNotFound = true;
+      if (a.name === "bot" || a.name === "web") {
         try {
-          const second = await fetchPage(f.toString());
-          const d2 = extract(second.html);
-          if (d2.hd || d2.sd) data = { ...data, ...d2 };
-          else html = second.html;
-        } catch {
-          /* ignore */
-        }
+          const f = new URL(r.finalUrl);
+          if (/facebook\.com$/.test(f.hostname) && !/login/.test(f.pathname)) canonical = f.origin + f.pathname;
+        } catch {}
       }
+      const d = extract(r.html);
+      if (d.hd || d.sd) {
+        data = { ...d, title: d.title || (data && data.title), thumbnail: d.thumbnail || (data && data.thumbnail) };
+        diag.push(`${a.name}:${r.status}:ok`);
+        break;
+      }
+      if (!data) data = { title: d.title, thumbnail: d.thumbnail };
+      diag.push(`${a.name}:${r.status}:${flags(r.html)}`);
+    } catch (e) {
+      diag.push(`${a.name}:${e?.name === "TimeoutError" ? "timeout" : "err"}`);
     }
-
-    if (!data.hd && !data.sd) {
-      const loginWall = /login|log in to facebook|You must log in/i.test(html) && status !== 404;
-      return json(
-        {
-          error: loginWall
-            ? "This reel looks private or requires login. famxfb only works with public reels."
-            : status === 404
-            ? "Reel not found. Check the link and try again."
-            : "Couldn't find a video at this link. Make sure the reel is public and the link is complete.",
-        },
-        422
-      );
-    }
-
-    const formats = [];
-    if (data.hd) formats.push({ label: "HD", note: "Best quality", url: data.hd });
-    if (data.sd && data.sd !== data.hd) formats.push({ label: "SD", note: "Smaller file", url: data.sd });
-
-    return json({
-      title: (data.title || "Facebook Reel").slice(0, 140),
-      thumbnail: data.thumbnail || null,
-      formats,
-    });
-  } catch (e) {
-    const timeout = e?.name === "TimeoutError" || e?.name === "AbortError";
-    return json(
-      { error: timeout ? "Facebook took too long to respond. Please try again." : "Something went wrong while reading this reel. Please try again." },
-      502
-    );
   }
+
+  if (!data || (!data.hd && !data.sd)) {
+    const login = diag.some((d) => d.endsWith(":login") || d.endsWith(":blocked"));
+    const msg = sawNotFound
+      ? "Reel not found. Check the link and try again."
+      : login
+      ? "Facebook asked for a login, so this reel couldn't be read. It may be private, or Facebook is limiting requests from our server."
+      : "Couldn't find a video at this link. Make sure the reel is public and the link is complete.";
+    return json({ error: `${msg} [${diag.join(" ")}]` }, 422);
+  }
+
+  const formats = [];
+  if (data.hd) formats.push({ label: "HD", note: "Best quality", url: data.hd });
+  if (data.sd && data.sd !== data.hd) formats.push({ label: "SD", note: "Smaller file", url: data.sd });
+
+  return json({
+    title: (data.title || "Facebook Reel").slice(0, 140),
+    thumbnail: data.thumbnail || null,
+    formats,
+  });
 }
 
 // Vercel Function: Web-standard fetch handler
