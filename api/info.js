@@ -2,7 +2,7 @@
 // GET /api/info?url=<facebook reel link>
 // Tries several ways of reading a PUBLIC reel and returns its title, thumbnail and video URLs.
 
-const ALLOWED = ["facebook.com", "fb.watch", "fb.com", "fb.me"];
+const ALLOWED = ["facebook.com", "fb.watch", "fb.com", "fb.me", "instagram.com", "instagr.am"];
 
 const UA_DESKTOP =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
@@ -106,12 +106,17 @@ function extract(html) {
     pick(html, ["browser_native_hd_url", "playable_url_quality_hd", "hd_src_no_ratelimit", "hd_src", "hd_url"]) ||
     pickLoose(html, ["hd_src_no_ratelimit", "hd_src"]);
   let sd =
-    pick(html, ["browser_native_sd_url", "playable_url", "sd_src_no_ratelimit", "sd_src", "sd_url", "progressive_url"]) ||
+    pick(html, ["browser_native_sd_url", "playable_url", "sd_src_no_ratelimit", "sd_src", "sd_url", "progressive_url", "video_url"]) ||
     pickLoose(html, ["sd_src_no_ratelimit", "sd_src"]);
 
   if (!hd && !sd) {
-    const and = meta(html, "and:video:secure_url") || meta(html, "and:video:url") || meta(html, "and:video");
-    if (and && /\.mp4|fbcdn|video/i.test(and)) sd = and;
+    const vv = html.match(/"video_versions"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"(https?:[^"]+)"/);
+    if (vv) sd = unescapeJs(vv[1]);
+  }
+
+  if (!hd && !sd) {
+    const og = meta(html, "og:video:secure_url") || meta(html, "og:video:url") || meta(html, "og:video");
+    if (og && /\.mp4|fbcdn|video/i.test(og)) sd = og;
   }
 
   const titleTag = html.match(/<title[^>]*>([^<]*)<\/title>/i);
@@ -135,32 +140,46 @@ function flags(html) {
 async function handler(req) {
   const raw = new URL(req.url).searchParams.get("url") || "";
   const target = parseFbUrl(raw);
-  if (!target) return json({ error: "Please paste a valid Facebook or fb.watch link." }, 400);
+  if (!target) return json({ error: "Please paste a valid Facebook or Instagram link." }, 400);
 
   const diag = [];
   let data = null;
   let canonical = target.toString();
   let sawNotFound = false;
 
-  const attempts = [
-    { name: "bot", url: () => target.toString(), ua: UA_BOT },
-    { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
-    {
-      name: "embed",
-      url: () =>
-        `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&width=560`,
-      ua: UA_DESKTOP,
-    },
-    {
-      name: "mobile",
-      url: () => {
-        const u = new URL(canonical);
-        u.hostname = "m.facebook.com";
-        return u.toString();
-      },
-      is: UA_MOBILE,
-    },
-  ];
+  const isIg = /(^|\.)(instagram\.com|instagr\.am)$/.test(target.hostname.toLowerCase());
+  const igId = target.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+
+  const attempts = isIg
+    ? [
+        { name: "bot", url: () => target.toString(), ua: UA_BOT },
+        { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
+        ...(igId
+          ? [
+              { name: "embed", url: () => `https://www.instagram.com/${igId[1] === "reels" ? "reel" : igId[1]}/${igId[2]}/embed/captioned/`, ua: UA_DESKTOP },
+              { name: "mobile", url: () => `https://www.instagram.com/${igId[1] === "reels" ? "reel" : igId[1]}/${igId[2]}/`, ua: UA_MOBILE },
+            ]
+          : []),
+      ]
+    : [
+        { name: "bot", url: () => target.toString(), ua: UA_BOT },
+        { name: "web", url: () => target.toString(), ua: UA_DESKTOP },
+        {
+          name: "embed",
+          url: () =>
+            `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&width=560`,
+          ua: UA_DESKTOP,
+        },
+        {
+          name: "mobile",
+          url: () => {
+            const u = new URL(canonical);
+            u.hostname = "m.facebook.com";
+            return u.toString();
+          },
+          ua: UA_MOBILE,
+        },
+      ];
 
   for (const a of attempts) {
     try {
@@ -169,7 +188,7 @@ async function handler(req) {
       if (a.name === "bot" || a.name === "web") {
         try {
           const f = new URL(r.finalUrl);
-          if (/facebook\.com$/.test(f.hostname) && !/login/.test(f.pathname)) canonical = f.origin + f.pathname;
+          if (/(facebook|instagram)\.com$/.test(f.hostname) && !/login/.test(f.pathname)) canonical = f.origin + f.pathname;
         } catch {}
       }
       const d = extract(r.html);
@@ -190,7 +209,7 @@ async function handler(req) {
     const msg = sawNotFound
       ? "Reel not found. Check the link and try again."
       : login
-      ? "Facebook asked for a login, so this reel couldn't be read. It may be private, or Facebook is limiting requests from our server."
+      ? "The platform asked for a login, so this reel couldn't be read. It may be private, or it is limiting requests from our server."
       : "Couldn't find a video at this link. Make sure the reel is public and the link is complete.";
     return json({ error: `${msg} [${diag.join(" ")}]` }, 422);
   }
@@ -200,7 +219,7 @@ async function handler(req) {
   if (data.sd && data.sd !== data.hd) formats.push({ label: "SD", note: "Smaller file", url: data.sd });
 
   return json({
-    title: (data.title || "Facebook Reel").slice(0, 140),
+    title: (data.title || "Reel").slice(0, 140),
     thumbnail: data.thumbnail || null,
     formats,
   });
