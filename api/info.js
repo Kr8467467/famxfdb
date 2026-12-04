@@ -68,6 +68,17 @@ const unescapeJs = (s) => {
   }
 };
 
+// Collapse repeated escaping (\\\\/ -> \\/) and decode, so double-escaped JSON works too.
+const cleanUrl = (s) => {
+  let prev;
+  s = s.replace(/\\+$/, "");
+  do {
+    prev = s;
+    s = s.replace(/\\\\/g, "\\");
+  } while (s !== prev);
+  return unescapeJs(s);
+};
+
 const decodeEntities = (s) =>
   s
     .replace(/&amp;/g, "&")
@@ -76,11 +87,11 @@ const decodeEntities = (s) =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-// Find the first value for any of the keys: "key":"value"  (JSON style, with escapes)
+// Find the first value for any of the keys: "key":"value"  (also matches \\"key\\":\\"value\\" inside embedded JSON)
 function pick(html, keys) {
   for (const k of keys) {
-    const m = html.match(new RegExp(`"${k}"\\s*:\\s*"(https?:[^"]+)"`));
-    if (m) return unescapeJs(m[1]);
+    const m = html.match(new RegExp(`\\\\*"${k}\\\\*"\\s*:\\s*\\\\*"(https?:[^"]+)`));
+    if (m) return cleanUrl(m[1]);
   }
   return null;
 }
@@ -89,7 +100,7 @@ function pick(html, keys) {
 function pickLoose(html, keys) {
   for (const k of keys) {
     const m = html.match(new RegExp(`${k}\\s*[:=]\\s*["'](https?:[^"']+)["']`));
-    if (m) return unescapeJs(m[1]);
+    if (m) return cleanUrl(m[1]);
   }
   return null;
 }
@@ -111,7 +122,7 @@ function extract(html) {
 
   if (!hd && !sd) {
     const vv = html.match(/"video_versions"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"(https?:[^"]+)"/);
-    if (vv) sd = unescapeJs(vv[1]);
+    if (vv) sd = cleanUrl(vv[1]);
   }
 
   if (!hd && !sd) {
@@ -131,8 +142,8 @@ function extract(html) {
 }
 
 function flags(html) {
-  if (/checkpoint|captcha/i.test(html)) return "blocked";
-  if (/id="login_form"|name="login"|Log in to Facebook|You must log in|login\/\?next/i.test(html)) return "login";
+  if (/captcha|temporarily blocked|rate.?limit/i.test(html) && html.length < 20000) return "blocked";
+  if (/id="login_form"|name="login"|Log in to Facebook|You must log in|login\/\?next|accounts\/login|LoginAndSignupPage/i.test(html)) return "login";
   if (html.length < 2000) return "tiny";
   return "novideo";
 }
