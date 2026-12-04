@@ -1,0 +1,7 @@
+{
+  "name": "famxfb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "famxfb — Facebook Reels downloader (static site + Vercel functions)"
+}
