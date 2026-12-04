@@ -6,8 +6,10 @@
 const HOSTS = ["fbcdn.net", "fbsbx.com", "facebook.com", "fb.com", "cdninstagram.com", "instagram.com"];
 const hostOk = (h) => HOSTS.some((d) => h === d || h.endsWith("." + d));
 
-const UA =
+const UA_BROWSER =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+// yt-dlp downloads Facebook video files with this user agent.
+const UA_FB = "facebookexternalhit/1.1";
 
 const fail = (msg, status = 400) =>
   new Response(msg, {
@@ -31,7 +33,9 @@ async function handler(req) {
   const safeName =
     (params.get("n") || "reel").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "reel";
 
-  const referer = /instagram/.test(target.hostname) ? "https://www.instagram.com/" : "https://www.facebook.com/";
+  const isIg = /instagram/.test(target.hostname);
+  const referer = isIg ? "https://www.instagram.com/" : "https://www.facebook.com/";
+  const ua = isIg ? UA_BROWSER : UA_FB;
 
   // The timeout covers only the wait for the video server to answer, not the whole download.
   const ctl = new AbortController();
@@ -44,7 +48,7 @@ async function handler(req) {
         redirect: "manual",
         signal: ctl.signal,
         headers: {
-          "user-agent": UA,
+          "user-agent": ua,
           accept: "*/*",
           "accept-language": "en-US,en;q=0.9",
           referer,
