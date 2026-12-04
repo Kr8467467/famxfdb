@@ -387,6 +387,35 @@ html[data-p="ig"] .screen{background:linear-gradient(170deg,#c2185b 0%,#7b1fa2 5
     setTimeout(function(){result.scrollIntoView({behavior:"smooth",block:"center"})},60);
   }
 
+  function softErr(t){errTxt.textContent=t;err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"})}
+  document.addEventListener("click",async function(e){
+    var a=e.target.closest&&e.target.closest("a.dl");
+    if(!a)return;
+    e.preventDefault();
+    if(a.getAttribute("data-busy"))return;
+    a.setAttribute("data-busy","1");
+    var old=a.innerHTML;
+    a.innerHTML='<span class="sp"></span>Downloading…';
+    err.classList.remove("show");
+    try{
+      var r=await fetch(a.getAttribute("href"),{cache:"no-store"});
+      var ct=r.headers.get("content-type")||"";
+      if(!r.ok||r.headers.get("x-famxfb-error")||/^text\/|json|html/i.test(ct)){
+        var msg=await r.text().catch(function(){return ""});
+        throw new Error((msg&&msg.length<400?msg:"The download failed.")+"");
+      }
+      var blob=await r.blob();
+      if(!blob.size)throw new Error("The video file was empty. Please fetch the reel again.");
+      var n=new URL(a.getAttribute("href"),location.href).searchParams.get("n")||"reel";
+      var url=URL.createObjectURL(new Blob([blob],{type:"video/mp4"}));
+      var l=document.createElement("a");l.href=url;l.download="famxfb-"+n+".mp4";document.body.appendChild(l);l.click();l.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},60000);
+      say("Download started");
+    }catch(ex){
+      softErr((ex&&ex.message)||"The download failed. Please try again.");
+    }finally{a.innerHTML=old;a.removeAttribute("data-busy")}
+  });
+
   form.addEventListener("submit",function(e){e.preventDefault();run()});
   $("paste").addEventListener("click",async function(){
     try{var t=await navigator.clipboard.readText();if(t){input.value=t.trim();run()}else say("Clipboard is empty")}
