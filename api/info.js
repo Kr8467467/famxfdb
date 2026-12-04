@@ -87,11 +87,26 @@ const decodeEntities = (s) =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-// Find the first value for any of the keys: "key":"value"  (also matches \\"key\\":\\"value\\" inside embedded JSON)
+// Hosts that serve Facebook / Instagram video files.
+const VIDEO_HOSTS = ["fbcdn.net", "fbsbx.com", "facebook.com", "fb.com", "cdninstagram.com", "instagram.com"];
+const videoHostOk = (u) => {
+  try {
+    const h = new URL(u).hostname.toLowerCase();
+    return VIDEO_HOSTS.some((d) => h === d || h.endsWith("." + d));
+  } catch {
+    return false;
+  }
+};
+const https = (u) => u.replace(/^http:/i, "https:");
+
+// Find the first VIDEO url for any of the keys: "key":"value" (also inside escaped JSON: \"key\":\"value\")
 function pick(html, keys) {
   for (const k of keys) {
-    const m = html.match(new RegExp(`\\\\*"${k}\\\\*"\\s*:\\s*\\\\*"(https?:[^"]+)`));
-    if (m) return cleanUrl(m[1]);
+    const re = new RegExp(`\\\\*"${k}\\\\*"\\s*:\\s*\\\\*"(https?:[^"]+)`, "g");
+    for (const m of html.matchAll(re)) {
+      const u = cleanUrl(m[1]);
+      if (videoHostOk(u)) return https(u);
+    }
   }
   return null;
 }
@@ -99,8 +114,11 @@ function pick(html, keys) {
 // Older embed style: hd_src:"https://..."
 function pickLoose(html, keys) {
   for (const k of keys) {
-    const m = html.match(new RegExp(`${k}\\s*[:=]\\s*["'](https?:[^"']+)["']`));
-    if (m) return cleanUrl(m[1]);
+    const re = new RegExp(`${k}\\s*[:=]\\s*["'](https?:[^"']+)["']`, "g");
+    for (const m of html.matchAll(re)) {
+      const u = cleanUrl(m[1]);
+      if (videoHostOk(u)) return https(u);
+    }
   }
   return null;
 }
@@ -122,12 +140,12 @@ function extract(html) {
 
   if (!hd && !sd) {
     const vv = html.match(/"video_versions"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"(https?:[^"]+)"/);
-    if (vv) sd = cleanUrl(vv[1]);
+    if (vv && videoHostOk(cleanUrl(vv[1]))) sd = https(cleanUrl(vv[1]));
   }
 
   if (!hd && !sd) {
     const og = meta(html, "og:video:secure_url") || meta(html, "og:video:url") || meta(html, "og:video");
-    if (og && /\.mp4|fbcdn|video/i.test(og)) sd = og;
+    if (og && videoHostOk(og)) sd = https(og);
   }
 
   const titleTag = html.match(/<title[^>]*>([^<]*)<\/title>/i);
