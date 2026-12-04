@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>famxfb — Facebook &amp; Instagram Reels Downloader</title>
-<meta name="description" content="famxfb saves public Facebook and Instagram Reels as MP4 in HD. Paste the link, tap download. Free, fast, no sign-up." />
+<title>famxfb — Under maintenance</title>
+<meta name="description" content="famxfb is temporarily down for maintenance. We'll be back shortly." />
+<meta name="robots" content="noindex,nofollow" />
 <meta name="theme-color" content="#070a14" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%232f7bff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M38 14h-6c-5 0-8 3-8 8v6h-5v7h5v15h8V35h6l1-7h-7v-5c0-1.500.7-2 2-2h4z' fill='white'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,428 +13,138 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --bg:#070a14; --bg2:#0c1120; --panel:#0f1527; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-  --text:#eef2ff; --mut:#8b95b3; --blue:#2f7bff; --cyan:#00d4ff; --coral:#ff6b57; --ok:#2ee6a6; --err:#ff6b81;
+  --bg:#070a14; --panel:#0f1527; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --text:#eef2ff; --mut:#8b95b3; --blue:#2f7bff; --cyan:#00d4ff; --ok:#2ee6a6; --amber:#ffb347;
   --grad:linear-gradient(120deg,#2f7bff,#00d4ff);
-  --r:20px; --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh}
-a{color:inherit;text-decoration:none} button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-h1,h2,h3,h4,.brand{font-family:'Bricolage Grotesque','DM Sans',sans-serif}
-.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,.brand{font-family:'Bricolage Grotesque','DM Sans',sans-serif}
 
-/* backdrop */
 .bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(900px 500px at 85% -10%,rgba(47,123,255,.28),transparent 60%),
-  radial-gradient(700px 500px at -10% 30%,rgba(0,212,255,.12),transparent 60%),
-  radial-gradient(600px 400px at 60% 110%,rgba(255,107,87,.10),transparent 60%),var(--bg)}
-.bgfx::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+  radial-gradient(700px 500px at -10% 40%,rgba(0,212,255,.12),transparent 60%),
+  radial-gradient(600px 400px at 60% 110%,rgba(255,179,71,.09),transparent 60%),var(--bg)}
+.bgfx::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%)}
 
-/* logo */
+header{width:min(1100px,100% - 32px);margin:0 auto;height:76px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:inline-flex;align-items:center;gap:11px;font-weight:800;font-size:23px;letter-spacing:-.03em}
-.brand svg{width:38px;height:38px;flex:none;filter:drop-shadow(0 8px 18px rgba(47,123,255,.55))}
-.brand .w1{color:#fff}
-.brand .w2{margin-left:1px;padding:1px 8px 3px;border-radius:9px;background:var(--grad);color:#04101f;font-weight:800}
+.brand svg{width:38px;height:38px;filter:drop-shadow(0 8px 18px rgba(47,123,255,.55))}
+.brand .w2{margin-left:1px;padding:1px 8px 3px;border-radius:9px;background:var(--grad);color:#04101f}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,179,71,.4);background:rgba(255,179,71,.1);color:#ffd9a1;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.5)}50%{box-shadow:0 0 0 6px rgba(255,179,71,0)}}
 
-/* nav */
-header.top{position:sticky;top:0;z-index:30;background:rgba(7,10,20,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
-.menu{display:flex;gap:28px;font-size:14.5px;font-weight:500;color:var(--mut)}
-.menu a:hover{color:#fff}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#c9d2ee;white-space:nowrap}
-.status i{width:8px;height:8px;border-radius:50%;background:#7b849f;box-shadow:0 0 0 0 transparent}
-.status.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(46,230,166,.18)}
-.status.off i{background:var(--err);box-shadow:0 0 0 4px rgba(255,107,129,.18)}
-@media(max-width:760px){.menu{display:none}.brand{font-size:21px}.brand svg{width:34px;height:34px}}
+main{flex:1;display:grid;place-items:center;padding:20px 16px 40px}
+.wrap{width:min(720px,100%);text-align:center}
 
-/* hero */
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:64px 0 40px}
-.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#9fd8ff;padding:6px 14px;border-radius:99px;background:rgba(47,123,255,.12);border:1px solid rgba(47,123,255,.35);margin-bottom:22px}
-h1{font-size:clamp(38px,6.2vw,72px);line-height:1.02;letter-spacing:-.04em;font-weight:800;margin-bottom:18px}
+.art{position:relative;width:132px;height:132px;margin:0 auto 30px;display:grid;place-items:center}
+.art::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,123,255,.35),transparent);filter:blur(8px)}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(124,199,255,.45);animation:spin 26s linear infinite}
+.ring.two{inset:14px;border-style:solid;border-color:rgba(255,255,255,.08);animation-duration:0s}
+.core{position:relative;width:84px;height:84px;border-radius:26px;background:var(--grad);display:grid;place-items:center;box-shadow:0 20px 50px -14px rgba(0,212,255,.7)}
+.core svg{width:44px;height:44px;color:#04101f;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+h1{font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-.04em;font-weight:800;margin-bottom:16px}
 h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:clamp(16px,1.8vw,19px);color:var(--mut);max-width:540px;margin-bottom:30px}
+.lede{font-size:clamp(16px,2vw,18.5px);color:var(--mut);max-width:560px;margin:0 auto 34px}
 
-.box{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:10px;box-shadow:0 30px 80px -30px rgba(47,123,255,.5)}
-.row{display:flex;align-items:center;gap:8px;background:#080c19;border:1px solid var(--line);border-radius:15px;padding:6px 6px 6px 16px;transition:.2s}
-.row:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(47,123,255,.2)}
-.row svg.l{width:20px;height:20px;color:var(--mut);flex:none}
-.row input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;padding:13px 2px}
-.row input::placeholder{color:#5d6788}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;transition:.18s;flex:none;white-space:nowrap}
-.btn.ghost{border:1px solid var(--line2);color:#cfd7f2;background:rgba(255,255,255,.03);padding:12px 15px;font-weight:600;font-size:14px}
-.btn.ghost:hover{background:rgba(255,255,255,.09)}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:22px;text-align:left;box-shadow:0 30px 80px -34px rgba(47,123,255,.5)}
+.row{display:flex;gap:14px;align-items:flex-start;padding:14px 4px}
+.row+.row{border-top:1px solid var(--line)}
+.ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(47,123,255,.14);border:1px solid rgba(47,123,255,.35);color:#9fd0ff}
+.ic svg{width:20px;height:20px}
+.row strong{display:block;font-size:15.5px;font-weight:700}
+.row span{color:var(--mut);font-size:14.5px}
+
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 24px;border-radius:13px;font-weight:700;font-size:15px;min-height:48px;transition:.18s}
+.btn svg{width:18px;height:18px}
 .btn.main{background:var(--grad);color:#04101f;box-shadow:0 10px 28px -8px rgba(0,212,255,.6)}
 .btn.main:hover{transform:translateY(-1px);filter:brightness(1.07)}
-.btn.main:disabled{opacity:.75;cursor:wait;transform:none}
-.btn svg{width:18px;height:18px}
-.sp{width:17px;height:17px;border-radius:50%;border:2.5px solid rgba(4,16,31,.3);border-top-color:#04101f;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.tips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#707a9b}
-.tips span::before{content:"✓ ";color:var(--ok);font-weight:700}
+.btn.ghost{border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#d6dcf2}
+.btn.ghost:hover{background:rgba(255,255,255,.09)}
 
-.alert{display:none;margin-top:14px;padding:13px 16px;border-radius:14px;font-size:14.5px;gap:10px;align-items:flex-start;background:rgba(255,107,129,.1);border:1px solid rgba(255,107,129,.4);color:#ffd3da}
-.alert.show{display:flex} .alert svg{width:19px;height:19px;flex:none;margin-top:2px}
+.contact{margin-top:30px;font-size:14.5px;color:var(--mut)}
+.contact b{color:var(--text);font-weight:600;user-select:all;-webkit-user-select:all;word-break:break-all}
 
-/* phone mock */
-.stage{position:relative;display:grid;place-items:center;min-height:480px}
-.phone{position:relative;width:min(268px,100%);aspect-ratio:9/18.5;border-radius:38px;padding:9px;background:linear-gradient(160deg,#243055,#0b1020);border:1px solid var(--line2);box-shadow:0 50px 90px -30px rgba(47,123,255,.6);transform:rotate(4deg);animation:bob 7s ease-in-out infinite}
-@keyframes bob{50%{transform:rotate(4deg) translateY(-12px)}}
-.screen{position:absolute;inset:9px;border-radius:30px;overflow:hidden;background:linear-gradient(170deg,#1744b8 0%,#0e1f5c 45%,#240c4a 100%)}
-.screen::before{content:"";position:absolute;width:150%;height:60%;left:-25%;top:-10%;background:radial-gradient(closest-side,rgba(0,212,255,.55),transparent);filter:blur(20px)}
-.screen::after{content:"";position:absolute;width:120%;height:50%;left:-10%;bottom:-15%;background:radial-gradient(closest-side,rgba(255,107,87,.5),transparent);filter:blur(24px)}
-.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:70px;height:20px;background:#04060d;border-radius:99px;z-index:3}
-.pp{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
-.pp span{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)}
-.pp svg{width:24px;height:24px;margin-left:3px}
-.bar{position:absolute;left:16px;right:16px;bottom:22px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);z-index:2;overflow:hidden}
-.bar b{display:block;height:100%;width:42%;background:#fff;border-radius:9px;animation:prog 5s linear infinite}
-@keyframes prog{from{width:0}to{width:100%}}
-.chip{position:absolute;z-index:4;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:14px;background:rgba(15,21,39,.9);border:1px solid var(--line2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;font-weight:600;box-shadow:0 18px 40px -16px #000}
-.chip small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;line-height:1.2}
-.chip .d{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--grad);color:#04101f}
-.chip .d svg{width:16px;height:16px}
-.chip.a{left:-6px;top:18%;animation:bob2 6s ease-in-out infinite}
-.chip.b{right:-6px;bottom:16%;animation:bob2 6s ease-in-out -3s infinite}
-@keyframes bob2{50%{transform:translateY(-9px)}}
-@media(max-width:980px){
-  .hero{grid-template-columns:1fr;gap:34px;padding-top:40px;text-align:left}
-  .stage{min-height:0;order:2;padding:18px 0 6px}
-  .phone{width:210px}.chip.a{left:6%}.chip.b{right:6%}
+footer{width:min(1100px,100% - 32px);margin:0 auto;padding:22px 0 calc(28px + var(--safe-b));border-top:1px solid var(--line);color:#6b7595;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:560px){
+  header{height:68px}.brand{font-size:21px}.brand svg{width:34px;height:34px}
+  .pill{font-size:11.5px;padding:6px 11px}
+  .art{width:112px;height:112px;margin-bottom:26px}.core{width:72px;height:72px;border-radius:22px}.core svg{width:38px;height:38px}
+  .card{padding:14px 16px;border-radius:18px}
+  .btn{width:100%}
+  footer{justify-content:center;text-align:center}
 }
-@media(max-width:620px){
-  .row{flex-wrap:wrap;padding:10px;gap:8px}
-  .row svg.l{display:none}
-  .row input{flex-basis:100%;padding:10px 6px 12px;border-bottom:1px solid var(--line)}
-  .btn.ghost,.btn.main{flex:1;padding:14px}
-  .hero{padding-top:28px}
-}
-
-/* result */
-.result{display:none;margin-top:18px;border-radius:22px;background:var(--panel);border:1px solid var(--line2);overflow:hidden;animation:up .4s ease both}
-.result.show{display:grid;grid-template-columns:150px 1fr}
-@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.th{position:relative;min-height:220px;background:linear-gradient(160deg,#1744b8,#240c4a)}
-.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.th .tag{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.65)}
-.inf{padding:20px 22px;min-width:0}
-.ready{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin-bottom:6px}
-.inf h3{font-size:17px;line-height:1.35;font-weight:700;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.fm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#0a0f1d;border:1px solid var(--line);margin-top:9px}
-.fm .l{display:flex;align-items:center;gap:11px;min-width:0}
-.q{font-weight:800;font-size:12.5px;padding:5px 9px;border-radius:8px;background:var(--grad);color:#04101f}
-.fm strong{display:block;font-size:14px}.fm small{color:var(--mut);font-size:12.5px}
-.dl{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:11px;background:#fff;color:#07101f;font-weight:700;font-size:14px;flex:none}
-.dl svg{width:16px;height:16px}
-@media(max-width:560px){.result.show{grid-template-columns:1fr}.th{min-height:200px}.fm{flex-wrap:wrap}.fm .dl{width:100%;justify-content:center;padding:13px}}
-
-/* sections */
-section{padding:70px 0}
-.eb{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
-h2{font-size:clamp(28px,4.2vw,46px);letter-spacing:-.035em;line-height:1.08;font-weight:800;margin-bottom:12px;max-width:640px}
-.sub{color:var(--mut);max-width:520px;margin-bottom:40px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{padding:26px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);transition:.25s}
-.card:hover{border-color:rgba(47,123,255,.55);transform:translateY(-3px)}
-.ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(47,123,255,.14);border:1px solid rgba(47,123,255,.35);color:#9fd0ff;margin-bottom:16px}
-.ic svg{width:22px;height:22px}
-.card h4{font-size:18px;margin-bottom:6px;font-weight:700}.card p{color:var(--mut);font-size:15px}
-.n{font-family:'Bricolage Grotesque';font-weight:800;font-size:46px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
-@media(max-width:860px){.grid3{grid-template-columns:1fr}section{padding:48px 0}}
-
-.faq{max-width:780px;display:grid;gap:10px}
-details{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:0 20px;transition:.2s}
-details[open]{border-color:rgba(47,123,255,.5)}
-summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:600;display:flex;justify-content:space-between;gap:14px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:22px;color:var(--cyan);transition:.2s;flex:none}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--mut);padding-bottom:18px;font-size:15px}
-
-footer{border-top:1px solid var(--line);padding:34px 0 calc(40px + var(--safe-b));color:#6b7595;font-size:13.5px}
-.fi{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:flex-start}
-.fi p{max-width:600px}
-.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,24px);opacity:0;padding:12px 18px;border-radius:13px;background:#182041;border:1px solid var(--line2);font-size:14px;transition:.3s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-
-
-/* platform options */
-.plat{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);margin-bottom:22px}
-.plat button{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;font-weight:700;font-size:15px;color:var(--mut);transition:.18s;min-height:44px}
-.plat button svg{width:18px;height:18px}
-.plat button:hover{color:#fff}
-.plat button.on{background:var(--grad);color:#04101f;box-shadow:0 8px 22px -8px rgba(0,212,255,.6)}
-@media(max-width:480px){.plat{display:flex}.plat button{flex:1;justify-content:center;padding:12px 10px}}
-/* instagram theme (applied when Instagram option is selected) */
-html[data-p="ig"]{--grad:linear-gradient(120deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);--blue:#dd2a7b;--cyan:#f58529}
-html[data-p="ig"] .btn.main,html[data-p="ig"] .plat button.on,html[data-p="ig"] .q,html[data-p="ig"] .brand .w2{color:#fff}
-html[data-p="ig"] .btn.main{box-shadow:0 10px 28px -8px rgba(221,42,123,.65)}
-html[data-p="ig"] .plat button.on{box-shadow:0 8px 22px -8px rgba(221,42,123,.6)}
-html[data-p="ig"] .row:focus-within{border-color:#dd2a7b;box-shadow:0 0 0 4px rgba(221,42,123,.2)}
-html[data-p="ig"] .kicker{color:#ffc2dc;background:rgba(221,42,123,.12);border-color:rgba(221,42,123,.4)}
-html[data-p="ig"] .bgfx{background:radial-gradient(900px 500px at 85% -10%,rgba(221,42,123,.28),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(245,133,41,.12),transparent 60%),radial-gradient(600px 400px at 60% 110%,rgba(129,52,175,.16),transparent 60%),var(--bg)}
-html[data-p="ig"] .screen{background:linear-gradient(170deg,#c2185b 0%,#7b1fa2 50%,#311b92 100%)}
-.bgfx,.screen{transition:background .3s}
 </style>
-<!-- Google Tag Manager / Analytics -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MHS2C9QV"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-</script>
 </head>
 <body>
 <div class="bgfx"></div>
 
-<header class="top">
-  <div class="wrap nav">
-    <a href="#" class="brand" aria-label="famxfb home">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f7bff"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs>
-        <rect width="64" height="64" rx="18" fill="url(#lg)"/>
-        <path d="M38 13h-6c-5 0-8 3-8 8v6h-5v7h5v17h8V34h6l1-7h-7v-5c0-1.500.7-2 2-2h4z" fill="#fff"/>
-        <path d="M44 40v10m0 0-4-4m4 4 4-4" stroke="#04101f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span><span class="w1">famx</span><span class="w2">fb</span></span>
-    </a>
-    <nav class="menu"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
-    <span class="status" id="status"><i></i><span id="statusTxt">Connecting…</span></span>
-  </div>
+<header>
+  <a href="/" class="brand" aria-label="famxfb">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f7bff"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs>
+      <rect width="64" height="64" rx="18" fill="url(#lg)"/>
+      <path d="M38 13h-6c-5 0-8 3-8 8v6h-5v7h5v17h8V34h6l1-7h-7v-5c0-1.500.7-2 2-2h4z" fill="#fff"/>
+      <path d="M44 40v10m0 0-4-4m4 4 4-4" stroke="#04101f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>famx<span class="w2">fb</span></span>
+  </a>
+  <span class="pill"><i></i> Scheduled maintenance</span>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <div>
-      <div class="plat" id="plat" role="tablist" aria-label="Choose platform"><button type="button" role="tab" data-p="fb" class="on" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.5-3.3h-3.2V8.6c0-.9.4-1.7 1.8-1.7h1.5V4.1S15.1 3.9 13.9 3.9c-2.6 0-4.2 1.600-4.2 4.400v2.400H7v3.300h2.700V22z"/></svg>Facebook</button><button type="button" role="tab" data-p="ig" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Instagram</button></div>
-      <div class="kicker">⚡ Free · No sign-up · MP4 in HD</div>
-      <h1>Download <span id="pn">Facebook</span> <em>Reels</em> in seconds.</h1>
-      <p class="lede">Paste the link of any public reel and save it straight to your phone or computer. Clean, fast, and no account needed.</p>
-
-      <form class="box" id="form" autocomplete="off">
-        <div class="row">
-          <svg class="l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
-          <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste Facebook reel link…" aria-label="Reel link" />
-          <button type="button" class="btn ghost" id="paste">Paste</button>
-          <button type="submit" class="btn main" id="go"></button>
-        </div>
-      </form>
-      <div class="tips" id="tips"><span>facebook.com/reel</span><span>fb.watch</span><span>facebook.com/share/r</span></div>
-
-      <div class="alert" id="err" role="alert">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
-        <span id="errTxt"></span>
+  <div class="wrap">
+    <div class="art" aria-hidden="true">
+      <div class="ring"></div><div class="ring two"></div>
+      <div class="core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>
       </div>
-
-      <article class="result" id="result">
-        <div class="th"><img id="thumb" alt="" referrerpolicy="no-referrer" hidden /><span class="tag">REEL</span></div>
-        <div class="inf">
-          <div class="ready">● Ready to download</div>
-          <h3 id="title">Reel</h3>
-          <div id="fmts"></div>
-        </div>
-      </article>
     </div>
 
-    <div class="stage" aria-hidden="true">
-      <div class="chip a"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>HD quality<small>Best available</small></span></div>
-      <div class="phone"><div class="screen"><div class="notch"></div><div class="pp"><span><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div><div class="bar"><b></b></div></div></div>
-      <div class="chip b"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span><span>Saved as MP4<small>Plays anywhere</small></span></div>
+    <h1>We’re making things <em>better</em></h1>
+    <p class="lede">famxfb is briefly unavailable while we carry out maintenance and improvements. Thank you for your patience — we’ll be back online shortly.</p>
+
+    <div class="card">
+      <div class="row">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+        <div><strong>What’s happening</strong><span>We’re updating our systems to keep downloads fast and reliable.</span></div>
+      </div>
+      <div class="row">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><strong>Your privacy is unaffected</strong><span>famxfb has no accounts, and nothing you do on the site is affected by this maintenance.</span></div>
+      </div>
+      <div class="row">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><strong>What to do</strong><span>Please check back in a little while. Refresh this page to see if we’re back.</span></div>
+      </div>
     </div>
+
+    <div class="actions">
+      <button type="button" class="btn main" onclick="location.reload()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        Refresh page
+      </button>
+      <a class="btn ghost" href="mailto:famxcommunity@gmail.com">Contact us</a>
+    </div>
+
+    <p class="contact">Need help or have a question? Email us at <b>famxcommunity@gmail.com</b></p>
   </div>
-
-  <div class="wrap"><div class="ad-slot" data-ad-slot="REPLACE_SLOT_1"></div></div>
-
-  <section id="features"><div class="wrap">
-    <div class="eb">Why famxfb</div>
-    <h2>Simple on the surface. Solid underneath.</h2>
-    <p class="sub">Everything you need to save a reel, nothing you don't.</p>
-    <div class="grid3">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 10v4l4-2z"/></svg></div><h4>HD when available</h4><p>We fetch the best quality the platform offers for the reel, with an SD option for smaller files.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><h4>Fast on every device</h4><p>Works on phones, tablets and desktops. The download streams directly, with no extra apps.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h4>Private</h4><p>No login required. famxfb does not store the links you paste.</p></div>
-    </div>
-  </div></section>
-
-  <section id="how"><div class="wrap">
-    <div class="eb">How it works</div>
-    <h2>Three taps to a saved reel.</h2>
-    <p class="sub">From link to file in under ten seconds.</p>
-    <div class="grid3">
-      <div class="card"><div class="n">01</div><h4>Copy the link</h4><p>In Facebook or Instagram, open the reel, tap Share, then Copy link.</p></div>
-      <div class="card"><div class="n">02</div><h4>Paste it above</h4><p>Tap Paste or press Ctrl/⌘ + V. famxfb starts fetching right away.</p></div>
-      <div class="card"><div class="n">03</div><h4>Download</h4><p>Choose HD or SD and the MP4 saves to your device.</p></div>
-    </div>
-  </div></section>
-
-  <section id="faq"><div class="wrap">
-    <div class="eb">FAQ</div>
-    <h2>Quick answers.</h2>
-    <p class="sub">Before you start.</p>
-    <div class="faq">
-      <details><summary>Does it work with private reels?</summary><p>No. Only public reels can be read. Private, friends-only or login-required reels will show an error.</p></details>
-      <details><summary>My link failed. Why?</summary><p>Usually the reel is private, deleted, or the link is cut off. Try opening it in a private browser window — if it plays without logging in, it should work here. You can also try again in a minute.</p></details>
-      <details><summary>Where is the file saved?</summary><p>In your normal Downloads folder on a computer, or Downloads/Files on a phone. Some phones let you move it to the Gallery from there.</p></details>
-      <details><summary>Is this allowed?</summary><p>Save only videos you created or have the creator's permission to keep. Respect copyright and the platform's terms, and don't re-upload other people's work as your own.</p></details>
-    </div>
-  </div></section>
-  <div class="wrap"><div class="ad-slot" data-ad-slot="REPLACE_SLOT_2"></div></div>
 </main>
 
 <footer>
-  <div class="wrap fi">
-    <a href="#" class="brand" style="font-size:19px"><svg viewBox="0 0 64 64" style="width:30px;height:30px"><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M38 13h-6c-5 0-8 3-8 8v6h-5v7h5v17h8V34h6l1-7h-7v-5c0-1.500.7-2 2-2h4z" fill="#fff"/><path d="M44 40v10m0 0-4-4m4 4 4-4" stroke="#04101f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="w1">famx</span><span class="w2">fb</span></span></a>
-    <p>famxfb is an independent tool, not affiliated with or endorsed by Meta, Facebook or Instagram. Download only content you own or have permission to save. All trademarks belong to their owners.</p>
-    <span>famxcommunity@gmail.com<br/>© <span id="yr"></span> famxfb</span>
-  </div>
+  <span>© <span id="yr"></span> famxfb. All rights reserved.</span>
+  <span>famxfb is an independent tool, not affiliated with Meta, Facebook or Instagram.</span>
 </footer>
-<div class="toast" id="toast"></div>
-
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  var form=$("form"),input=$("url"),go=$("go"),err=$("err"),errTxt=$("errTxt"),result=$("result"),
-      thumb=$("thumb"),title=$("title"),fmts=$("fmts"),toast=$("toast"),status=$("status"),statusTxt=$("statusTxt");
-  $("yr").textContent=new Date().getFullYear();
-
-  var PL={
-    fb:{name:"Facebook",ph:"Paste Facebook reel link…",tips:["facebook.com/reel","fb.watch","facebook.com/share/r"],re:/^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com|fb\.me)(\/|$)/i},
-    ig:{name:"Instagram",ph:"Paste Instagram reel link…",tips:["instagram.com/reel","instagram.com/p","instagram.com/reels"],re:/^https?:\/\/([a-z0-9-]+\.)*(instagram\.com|instagr\.am)(\/|$)/i}
-  };
-  var cur="fb";
-  function detect(l){for(var k in PL){if(PL[k].re.test(l))return k}return null}
-  function setP(p,keep){
-    cur=p;
-    document.documentElement.setAttribute("data-p",p);
-    $("pn").textContent=PL[p].name;
-    input.placeholder=PL[p].ph;
-    $("tips").innerHTML=PL[p].tips.map(function(t){return "<span>"+t+"</span>"}).join("");
-    [].forEach.call($("plat").children,function(b){var on=b.getAttribute("data-p")===p;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
-    if(!keep){err.classList.remove("show");result.classList.remove("show")}
-  }
-  $("plat").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-p]");if(b){setP(b.getAttribute("data-p"),false);input.focus()}});
-  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
-  var busy=false;
-
-  function idle(){go.disabled=false;go.innerHTML=ARROW+"<span>Download</span>";busy=false}
-  function load(){go.disabled=true;go.innerHTML='<span class="sp"></span><span>Fetching…</span>';busy=true}
-  idle();
-
-  function say(t){toast.textContent=t;toast.classList.add("show");clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove("show")},2400)}
-  function fail(t){result.classList.remove("show");errTxt.textContent=t;err.classList.add("show")}
-  function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-
-  /* --- backend connection check (calls /api/info with no link; a 400 reply means the function is alive) --- */
-  function ping(){
-    fetch("/api/info",{cache:"no-store"}).then(function(r){
-      if(r.status===400||r.ok){status.className="status on";statusTxt.textContent="Server online"}
-      else throw 0;
-    }).catch(function(){status.className="status off";statusTxt.textContent="Server offline"});
-  }
-  ping();
-
-  /* --- request with timeout + one automatic retry on network/5xx errors --- */
-  async function callInfo(link,attempt){
-    var ctl=new AbortController();var t=setTimeout(function(){ctl.abort()},20000);
-    try{
-      var r=await fetch("/api/info?url="+encodeURIComponent(link),{signal:ctl.signal,cache:"no-store"});
-      var d=await r.json().catch(function(){return {}});
-      if(!r.ok){
-        if(r.status>=500&&attempt<1){return callInfo(link,attempt+1)}
-        throw new Error(d.error||"Couldn't fetch this reel. Please try again.");
-      }
-      return d;
-    }catch(e){
-      if(e.name==="AbortError"||e instanceof TypeError){
-        if(attempt<1)return callInfo(link,attempt+1);
-        status.className="status off";statusTxt.textContent="Server offline";
-        throw new Error("Can't reach the server. Check your internet connection and try again.");
-      }
-      throw e;
-    }finally{clearTimeout(t)}
-  }
-
-  async function run(){
-    if(busy)return;
-    var link=input.value.trim();
-    err.classList.remove("show");result.classList.remove("show");
-    if(!link){fail("Paste a "+PL[cur].name+" reel link first.");return}
-    if(!/^https?:\/\//i.test(link))link="https://"+link;
-    var det=detect(link);
-    if(!det){fail("That doesn't look like a Facebook or Instagram link. Use a facebook.com, fb.watch or instagram.com URL.");return}
-    if(det!==cur){setP(det,true);say("Switched to "+PL[det].name)}
-    load();
-    try{
-      var d=await callInfo(link,0);
-      status.className="status on";statusTxt.textContent="Server online";
-      show(d);
-    }catch(e){fail(e.message||"Something went wrong. Please try again.")}
-    finally{idle()}
-  }
-
-  function show(d){
-    title.textContent=d.title||"Reel";
-    if(d.thumbnail){thumb.hidden=false;thumb.src=d.thumbnail;thumb.onerror=function(){thumb.hidden=true}}else thumb.hidden=true;
-    var base=(d.title||"reel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"reel";
-    fmts.innerHTML=(d.formats||[]).map(function(f){
-      var href="/api/file?u="+encodeURIComponent(f.url)+"&n="+encodeURIComponent(base+"-"+String(f.label).toLowerCase());
-      return '<div class="fm"><div class="l"><span class="q">'+esc(f.label)+'</span><div><strong>MP4 video</strong><small>'+esc(f.note||"")+'</small></div></div><a class="dl" href="'+href+'" download>'+ARROW+'Download</a></div>';
-    }).join("");
-    result.classList.add("show");
-    setTimeout(function(){result.scrollIntoView({behavior:"smooth",block:"center"})},60);
-  }
-
-  function softErr(t,direct){
-    errTxt.textContent=t+" ";
-    if(direct&&/^https:\/\//i.test(direct)){
-      var l=document.createElement("a");l.href=direct;l.target="_blank";l.rel="noopener noreferrer";
-      l.textContent="Open the video directly";l.style.cssText="text-decoration:underline;font-weight:700;color:#fff";
-      errTxt.appendChild(l);
-      errTxt.appendChild(document.createTextNode(", then press and hold the video (or use the ⋮ menu) and choose Download."));
-    }
-    err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"});
-  }
-  document.addEventListener("click",async function(e){
-    var a=e.target.closest&&e.target.closest("a.dl");
-    if(!a)return;
-    e.preventDefault();
-    if(a.getAttribute("data-busy"))return;
-    a.setAttribute("data-busy","1");
-    var old=a.innerHTML;
-    a.innerHTML='<span class="sp"></span>Downloading…';
-    err.classList.remove("show");
-    try{
-      var r=await fetch(a.getAttribute("href"),{cache:"no-store"});
-      var ct=r.headers.get("content-type")||"";
-      if(!r.ok||r.headers.get("x-famxfb-error")||/^text\/|json|html/i.test(ct)){
-        var msg=await r.text().catch(function(){return ""});
-        throw new Error((msg&&msg.length<400?msg:"The download failed.")+"");
-      }
-      var blob=await r.blob();
-      if(!blob.size)throw new Error("The video file was empty. Please fetch the reel again.");
-      var n=new URL(a.getAttribute("href"),location.href).searchParams.get("n")||"reel";
-      var url=URL.createObjectURL(new Blob([blob],{type:"video/mp4"}));
-      var l=document.createElement("a");l.href=url;l.download="famxfb-"+n+".mp4";document.body.appendChild(l);l.click();l.remove();
-      setTimeout(function(){URL.revokeObjectURL(url)},60000);
-      say("Download started");
-    }catch(ex){
-      var direct=null;try{direct=new URL(a.getAttribute("href"),location.href).searchParams.get("u")}catch(_){}
-      softErr((ex&&ex.message)||"The download failed. Please try again.",direct);
-    }finally{a.innerHTML=old;a.removeAttribute("data-busy")}
-  });
-
-  form.addEventListener("submit",function(e){e.preventDefault();run()});
-  $("paste").addEventListener("click",async function(){
-    try{var t=await navigator.clipboard.readText();if(t){input.value=t.trim();run()}else say("Clipboard is empty")}
-    catch(e){say("Long-press the box and choose Paste");input.focus()}
-  });
-  input.addEventListener("paste",function(){setTimeout(function(){if(detect(input.value.trim()))run()},80)});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()});
-})();
-</script>
+<script>document.getElementById("yr").textContent=new Date().getFullYear();</script>
 </body>
 </html>
